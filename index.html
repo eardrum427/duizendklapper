@@ -3000,15 +3000,22 @@ function stopGeluid(){sterfWeg(.8);wil=laadt=false;fout="";clearTimeout(wacht);a
 const speelt=()=>wil&&!audio.paused&&!audio.ended&&bron!=="stil";
 audio.addEventListener("playing",()=>{if(bron!=="stil"){laadt=false;clearTimeout(wacht);status()}});
 audio.addEventListener("pause",()=>{if(!laadt&&bron!=="stil"){wil=false;status()}});
-audio.addEventListener("ended",()=>{if(bron!=="stil"){wil=false;status();startTijd()}});
+audio.addEventListener("ended",()=>{if(bron!=="stil"){wil=false;status();if(bron===S?.lied)startTijd()}});
 audio.addEventListener("error",()=>{if(bron!=="stil"&&bron!==null&&wil)mis("net");else if(bron!=="stil")adres.delete(bron)});
 function wissel(){speelt()||laadt?pauze():speel()}
 
 /* ---------- Na het fragment: 60 seconden bedenktijd, daarna volgt vanzelf de onthulling ---------- */
 const BEDENK=60, bedenkt=()=>!!(S&&S.tot)&&scherm==="spel"&&(S.fase==="speel"||S.fase==="protest"), telStil=()=>nj.open||dlg.open;
-function startTijd(){if(testen||scherm!=="spel"||!S||S.tot||bron!==S.lied||S.fase!=="speel"&&S.fase!=="protest"||rol)return;S.tot=Date.now()+BEDENK*1000;bewaar();teken()}
-let tikV=Date.now(),tikS=0;
-setInterval(()=>{const n=Date.now(),d=n-tikV;tikV=n;if(!bedenkt()||rol)return;
+function startTijd(){if(testen||scherm!=="spel"||!S||S.tot||S.fase!=="speel"&&S.fase!=="protest"||rol)return;S.tot=Date.now()+BEDENK*1000;bewaar();teken()}
+let tikV=Date.now(),tikS=0,beurtT=0,beurtW="";
+setInterval(()=>{const n=Date.now(),d=n-tikV;tikV=n;if(rol)return;
+  /* Vangnet: ook zonder einde-signaal van de browser, of als de muziek op pauze blijft staan, gaat de minuut lopen */
+  if(!bedenkt()){
+    if(testen||scherm!=="spel"||!S||S.fase!=="speel"&&S.fase!=="protest")return;
+    const w=S.lied+"-"+S.ronde+"-"+S.pos;if(w!==beurtW){beurtW=w;beurtT=0}
+    if(telStil()||laadt||fout||d>2000)return;beurtT+=d;
+    const uit=bron===S.lied&&audio.duration>1&&(audio.ended||audio.currentTime>=audio.duration-.05);
+    if(uit||beurtT>33000&&!speelt()||beurtT>75000)startTijd();return}
   if(telStil()||d>2000){S.tot+=d;return} // venster open of toestel sliep: de tijd staat stil
   const rest=Math.ceil((S.tot-n)/1000);if(rest>0&&rest<=10&&rest!==tikS)ruis(.05,1500,.3);tikS=rest;if(rest<=0)roffel()},100);
 
@@ -3048,7 +3055,7 @@ function begin(){
   let tros="";for(let i=0;i<9;i++){const x=22+i*44;tros+=`<g transform="translate(${x} ${34+(i%2)*10}) rotate(${(i%3-1)*5})"><path d="M0-14V4" stroke="#f7ebcd" stroke-width="3"/><rect x="-14" y="2" width="28" height="92" rx="4" fill="${i%2?"#0f4230":"#f7ebcd"}"/><rect x="-14" y="14" width="28" height="7" fill="#f8c324"/><rect x="-14" y="75" width="28" height="7" fill="#f8c324"/></g>`}
   return `<div class="begin"><section class="etiket"><h1>Duizend&shy;klapper</h1><p>Hoor een nummer, leg het op de juiste plek in de tijd en houd het rotje.</p>
   <svg class="tros" viewBox="0 0 396 150" aria-hidden="true"><path d="M0 22H396" stroke="#f7ebcd" stroke-width="6" stroke-dasharray="9 3"/>${tros}</svg>
-  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.3.</p></section>
+  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.4.</p></section>
   <section class="instel">
   ${verder?`<div class="veld">${knop("verder","Verder met het bewaarde spel","hoofd start")}<span class="uitleg">Ronde ${op.ronde}, ${op.teams.map(t=>esc(t.n)+" "+t.k.length).join(", ")}</span></div>`:""}
   <div class="veld"><span class="lab">Teams</span><div class="groep">${knop("min","−","",`aria-label="Minder teams" ${K.aantal<3?"disabled":""}`)}<span class="tel slab">${K.aantal}</span>${knop("plus","+","",`aria-label="Meer teams" ${K.aantal>7?"disabled":""}`)}</div></div>
@@ -3076,7 +3083,7 @@ function spel(){
     const g=`<div class="rotje vraag"><div><span class="j slab">?</span></div></div>`;
     t.k.forEach((id,i)=>{if(i===S.plek)rij+=g;rij+=rotje(id,f==="speel"?"klik":"",`data-kaart="${i}"`)}); if(S.plek===t.k.length)rij+=g;
     act=f==="speel"?knop("links","◀","kant",'aria-label="Naar links"'+(S.plek?"":" disabled"))+knop("rechts","▶","kant",'aria-label="Naar rechts"'+(S.plek<t.k.length?"":" disabled"))+afspeel
-      +knop("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")+knop("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||S.hint?"disabled":"")+knop("leg","Leg hier neer","hoofd")
+      +knop("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")+knop("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||S.hint?"disabled":"")+knop("leg","Leg hier neer"+(S.tot?"<small>of wacht op de 0</small>":""),"hoofd")
       :knop("terug","Terug")+afspeel+S.teams.map((x,i)=>i===wie()?"":knop("inzet"+i,`<span>${esc(x.n)}</span><small>${S.inzet.includes(i)?"Klopt niet!":x.v<1?"op":(S.akk||[]).includes(i)?"klopt wel":"zet 1 in"}</small>`,"inzet"+(S.inzet.includes(i)?" rood":""),`aria-pressed="${S.inzet.includes(i)}" ${x.v<1?"disabled":""}`)).join("")+knop("onthul","Onthul het jaar","hoofd");
   }else if(f==="uitslag"){
     const k=na[wie()].k,plek=S.goed?k.indexOf(S.lied):S.plek,j=juistePlek(t.k,L.y);
@@ -3329,7 +3336,7 @@ function startMobiel(){
       else if(st.rol)b=`<h2>Kijk naar de tv!</h2><p>Het jaar wordt onthuld.</p>`;
       else if(f==="speel"&&mijn){
         const fo=st.fout?`<div class="meld">${st.fout==="tik"?"Tik op het toestel van de spelleider op afspelen.":"De muziek laadt niet. Controleer het internet van de tv-telefoon."}</div><div class="rijtje">${kn("opnieuw","Opnieuw proberen")}${kn("gratis","Gratis ander nummer")}</div>`:"";
-        b=`<h2>Waar hoort dit nummer?</h2>${st.hint?`<p style="font-size:21px">Dit nummer komt uit de <b style="color:var(--geel)">${st.hint}</b></p>`:""}${fo}<div class="rijtje">${kn("wissel","Afspelen of pauze")}${kn("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")}${t.j?"":kn("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||st.hint?"disabled":"")}</div>${lijst(t,true,p)}<p>${t.j?"Weet je wie dit zingt of hoe het heet? Eén van de twee is genoeg voor een extra vuurpijl.":"Weet je artiest én titel? Vul ze in voor een extra vuurpijl."} ${st.tot?'Nog <b class="tijd"></b>':`Na de muziek heb je nog ${BEDENK} seconden.`}</p><input id="gx" placeholder="Artiest" aria-label="Artiest" autocomplete="off" autocorrect="off" maxlength="60"><input id="gy" placeholder="Titel" aria-label="Titel" autocomplete="off" autocorrect="off" maxlength="60">`;voet=kn("leg","Leg hier neer","hoofd")}
+        b=`<h2>Waar hoort dit nummer?</h2>${st.hint?`<p style="font-size:21px">Dit nummer komt uit de <b style="color:var(--geel)">${st.hint}</b></p>`:""}${fo}<div class="rijtje">${kn("wissel","Afspelen of pauze")}${kn("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")}${t.j?"":kn("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||st.hint?"disabled":"")}</div>${lijst(t,true,p)}<p>${t.j?"Weet je wie dit zingt of hoe het heet? Eén van de twee is genoeg voor een extra vuurpijl.":"Weet je artiest én titel? Vul ze in voor een extra vuurpijl."} ${st.tot?'Nog <b class="tijd"></b>':`Na de muziek heb je nog ${BEDENK} seconden.`}</p><input id="gx" placeholder="Artiest" aria-label="Artiest" autocomplete="off" autocorrect="off" maxlength="60"><input id="gy" placeholder="Titel" aria-label="Titel" autocomplete="off" autocorrect="off" maxlength="60">`;voet=kn("leg","Leg hier neer"+(st.tot?'<small>bij 0 gaat het vanzelf</small>':""),"hoofd")}
       else if(f==="speel")b=`<h2>${esc(an.n)} luistert</h2><p>Hier denken ze het te leggen. Klopt dat?</p>${lijst(an,false,st.p)}`;
       else if(f==="protest"&&mijn){b=`<h2>Gelegd!</h2><p>${st.mag?"Iedereen heeft gekozen of de tijd is om.":"De andere teams mogen nu protesteren. Heeft iedereen gekozen of zijn er 10 seconden voorbij, dan kun je onthullen."}</p>${lijst(t,false,st.p)}`;voet=kn("onthul","Onthul het jaar","hoofd",st.mag?"":"disabled")}
       else if(f==="protest"){const ja=st.inz.includes(ik.t),ok=st.akk.includes(ik.t);b=`<h2>Klopt dit?</h2><p>${t.v<1?"Jullie hebben geen vuurpijl om in te zetten.":ja?"Jullie zetten 1 vuurpijl in op: klopt niet!":ok?"Jullie vinden het goed.":"Roep je terecht dat het niet klopt, dan krijg je 2 vuurpijlen terug."}</p>${lijst(an,false,st.p)}`;
