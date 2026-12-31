@@ -128,6 +128,18 @@ dialog .rijtje{margin-top:1em}
 #nj .knop{position:absolute;right:var(--rand);bottom:max(calc(var(--u)*1.6),env(safe-area-inset-bottom))}
 #vuur{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
 #nj #vuur{z-index:0}
+/* Aftelbalk op oudjaarsdag */
+:root{--balk:0px}
+#aftel{display:none;position:fixed;left:0;right:0;bottom:0;height:var(--balk);padding:0 var(--rand) env(safe-area-inset-bottom);background:var(--rood);color:var(--creme);align-items:center;justify-content:center;gap:.6em;font-weight:700;font-size:max(14px,calc(var(--u)*1.8));z-index:3;white-space:nowrap}
+#aftel .slab{color:var(--geel);font-size:1.25em;font-variant-numeric:tabular-nums;min-width:5.4em;text-align:center}
+.af{--balk:calc(max(26px,var(--u)*3.2) + env(safe-area-inset-bottom))}
+.af #aftel{display:flex}
+.af .spel{height:calc(var(--vh)*100 - var(--balk))}
+.af .acties{padding-bottom:calc(var(--u)*.8)}
+.af .begin{padding-bottom:var(--balk)}
+@media(max-height:500px) and (orientation:landscape){.af .instel .rijtje{bottom:var(--balk);padding-bottom:8px}.af .etiket{height:calc(var(--vh)*100 - var(--balk))}}
+@media(max-height:500px){.af .midden{min-height:0;padding-block:6px 2px}.af .lont{margin-top:2px}.af .lijn{padding-bottom:4px}.af .rotje{padding-block:4px}.af .rotje>div{padding-block:2px;gap:2px}}
+@media(max-height:360px){.af .rotje b,.af .rotje em{-webkit-line-clamp:2}}
 /* Telefoons van de teams */
 .stand li.erbij b::before{content:"";display:inline-block;width:.5em;height:.5em;border-radius:50%;background:#58d68d;margin-right:.35em;vertical-align:.08em}
 dialog:has(.qr){width:min(94vw,calc(var(--vh)*165));padding:calc(var(--u)*2)}
@@ -167,6 +179,7 @@ dialog:has(.qr){width:min(94vw,calc(var(--vh)*165));padding:calc(var(--u)*2)}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="p" viewBox="0 0 14 24"><path d="M7 0c2.600 2.200 4 5 4 8v6H3V8c0-3 1.400-5.800 4-8z"/><path d="M2 9L0 13v4l2-1.500zM12 9l2 4v4l-2-1.500z"/><path d="M4 15.500h6L8.600 19 7 24 5.400 19z" fill="#f0702a"/></symbol>
 <symbol id="v" viewBox="-50 -50 100 100"><path fill="#f8c324" d="M0-50L9-16 38-33 19-7 50 4 18 11 30 42 5 20-12 48-11 17-44 26-20 4-48-14-16-13-26-42-6-19z"/><circle r="11" fill="#fff"/></symbol></svg>
 <main id="app"></main>
+<div id="aftel" role="timer" aria-live="off"><span>Nog</span><span class="slab"></span><span>tot middernacht</span></div>
 <canvas id="vuur" aria-hidden="true"></canvas>
 <dialog id="dlg"></dialog>
 <dialog id="nj" tabindex="-1"></dialog>
@@ -2987,6 +3000,8 @@ nj.addEventListener("click",e=>{if(e.target.closest("button"))sluitNj()});
 function klokTik(){
   const d=nu(),oud=d.getMonth()===11&&d.getDate()===31,k=$(".klok");
   if(k)k.textContent=oud?String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"):"";
+  if(document.body.classList.contains("af")!==oud)document.body.classList.toggle("af",oud);
+  if(oud){const n=Math.max(0,Math.ceil((new Date(d.getFullYear()+1,0,1)-d)/1000)),x=[n/3600|0,(n/60|0)%60,n%60].map(v=>String(v).padStart(2,"0")).join(":"),e=$("#aftel .slab");if(e.textContent!==x)e.textContent=x}
   const jaarwissel=vorige!==null&&d.getFullYear()===vorige+1&&d.getMonth()===0&&d.getDate()===1; vorige=d.getFullYear();
   if(jaarwissel){openNj();nj.classList.add("feest");nj.innerHTML=`<div><p class="tekst slab">Gelukkig nieuwjaar!</p><p class="groot slab">${d.getFullYear()}</p><button class="knop hoofd">Verder spelen</button></div>`;nj.append(cv);nj.querySelector("button").focus();eindeloos=true;knal();start();return}
   if(oud&&d.getHours()===23&&d.getMinutes()===59&&weg!==d.getFullYear()&&!nj.classList.contains("feest")){
