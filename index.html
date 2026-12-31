@@ -2767,7 +2767,8 @@ function afrekening(){
 }
 let rol=false;
 function roffel(){
-  if(rol)return;if(rustig)return onthul();
+  if(rol)return;pauze();try{audio.currentTime=0}catch{} // muziek stopt bij het onthullen
+  if(rustig)return onthul();
   rol=true;const k=beurtSleutel(),h=$(".kop h2"),p=$(".kop p");if(p)p.textContent="";document.querySelectorAll(".acties .knop").forEach(b=>b.disabled=true);
   let i=0;(function stap(){
     if(scherm!=="spel"||beurtSleutel()!==k){rol=false;return}
