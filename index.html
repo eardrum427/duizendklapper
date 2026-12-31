@@ -2491,7 +2491,7 @@ var qrcode = function() {
 </script>
 <script>
 "use strict";
-/* [jaar, artiest, titel, Deezer-track-ID, 1 = Nederlandse act, 1 = bekend bij kinderen / 2 = grove tekst] */
+/* [jaar, artiest, titel, Deezer-track-ID, 1 = Nederlandse act, 1 = ook in de kinderstapel / 2 = grove tekst / 3 = alleen kinderstapel] */
 const LIEDJES=[
 [1956,"Elvis Presley","Hound Dog",17479889,0,0],
 [1956,"Johnny Cash","I Walk the Line",4336248,0,0],
@@ -2535,24 +2535,25 @@ const LIEDJES=[
 [1972,"Stevie Wonder","Superstition",596034702,0,0],
 [1973,"Bob Dylan","Knockin' on Heaven's Door",75768727,0,0],
 [1973,"Golden Earring","Radar Love",60702996,1,0],
-[1974,"ABBA","Waterloo",76376889,0,1],
+[1974,"ABBA","Waterloo",76376889,0,0],
 [1974,"Carl Douglas","Kung Fu Fighting",3803084342,0,0],
 [1974,"Lynyrd Skynyrd","Sweet Home Alabama",24949681,0,0],
 [1975,"Bruce Springsteen","Born to Run",132635408,0,0],
 [1975,"George Baker Selection","Paloma Blanca",490413392,1,0],
 [1975,"Pussycat","Mississippi",753383382,1,0],
-[1975,"Queen","Bohemian Rhapsody",4091937401,0,1],
-[1976,"ABBA","Dancing Queen",884025,0,1],
+[1975,"Queen","Bohemian Rhapsody",4091937401,0,0],
+[1976,"ABBA","Dancing Queen",884025,0,0],
 [1976,"Boston","More Than a Feeling",84340025,0,0],
 [1976,"Wild Cherry","Play That Funky Music",1067076,0,0],
-[1977,"Bee Gees","Stayin' Alive",139138743,0,1],
+[1977,"Bee Gees","Stayin' Alive",139138743,0,0],
 [1977,"Bob Marley & The Wailers","Three Little Birds",530300641,0,0],
 [1977,"Donna Summer","I Feel Love",1560033,0,0],
 [1977,"Fleetwood Mac","Dreams",63480987,0,0],
 [1977,"Queen","We Will Rock You",4092312801,0,1],
+[1977,"Vader Abraham","Smurfenlied",436411682,1,3],
 [1978,"Blondie","Heart of Glass",3121608,0,0],
-[1978,"Earth, Wind & Fire","September",487484142,0,1],
-[1978,"Gloria Gaynor","I Will Survive",725634462,0,1],
+[1978,"Earth, Wind & Fire","September",487484142,0,0],
+[1978,"Gloria Gaynor","I Will Survive",725634462,0,0],
 [1978,"Herman Brood & His Wild Romance","Saturday Night",13243924,1,0],
 [1978,"Luv'","You're the Greatest Lover",88755483,1,0],
 [1979,"AC/DC","Highway to Hell",92719900,0,0],
@@ -2561,24 +2562,28 @@ const LIEDJES=[
 [1979,"Pink Floyd","Another Brick in the Wall, Pt. 2",116914094,0,0],
 [1979,"The Police","Message in a Bottle",2525861,0,0],
 [1979,"The Sugarhill Gang","Rapper's Delight",3783071992,0,0],
-[1980,"ABBA","Super Trouper",884033,0,1],
+[1980,"ABBA","Super Trouper",884033,0,0],
 [1980,"AC/DC","Back in Black",92720046,0,0],
 [1980,"Blondie","Call Me",3121749,0,0],
+[1980,"Kinderen voor Kinderen","Ik Heb Zo Waanzinnig Gedroomd",1093621142,1,3],
 [1980,"Spargo","You and Me",613454372,1,0],
 [1981,"André Hazes","Een beetje verliefd",3101817,1,0],
-[1981,"Journey","Don't Stop Believin'",625643,0,1],
+[1981,"Journey","Don't Stop Believin'",625643,0,0],
 [1981,"Kim Wilde","Kids in America",2891799832,0,0],
+[1981,"Kinderen voor Kinderen","Op Een Onbewoond Eiland",1085498682,1,3],
 [1981,"Soft Cell","Tainted Love",4255662,0,0],
 [1981,"The Rolling Stones","Start Me Up",4125592,0,0],
 [1982,"Dexys Midnight Runners","Come On Eileen",840619282,0,0],
 [1982,"Doe Maar","Doris Day",60874602,1,0],
 [1982,"Golden Earring","Twilight Zone",60703503,1,0],
 [1982,"Het Goede Doel","België",61307116,1,0],
-[1982,"Michael Jackson","Billie Jean",4603408,0,1],
-[1982,"Survivor","Eye of the Tiger",576431,0,1],
-[1982,"TOTO","Africa",1079668,0,1],
+[1982,"Kinderen voor Kinderen","Ha, Ha, Ha, Je Vader",1085503612,1,3],
+[1982,"Michael Jackson","Billie Jean",4603408,0,0],
+[1982,"Survivor","Eye of the Tiger",576431,0,0],
+[1982,"TOTO","Africa",1079668,0,0],
 [1983,"Bonnie Tyler","Total Eclipse of the Heart",911445762,0,0],
 [1983,"Eurythmics","Sweet Dreams (Are Made of This)",561836,0,0],
+[1983,"Kinderen voor Kinderen","Meidengroep",1085553092,1,3],
 [1983,"Lionel Richie","All Night Long (All Night)",917931,0,0],
 [1983,"New Order","Blue Monday",1069047702,0,0],
 [1983,"The Police","Every Breath You Take",2525864,0,0],
@@ -2586,19 +2591,21 @@ const LIEDJES=[
 [1984,"Bruce Springsteen","Dancing in the Dark",15586246,0,0],
 [1984,"Bryan Adams","Summer of '69",88902741,0,0],
 [1984,"Prince","Purple Rain",374283061,0,0],
-[1984,"Wham!","Wake Me Up Before You Go-Go",15194531,0,1],
+[1984,"Wham!","Wake Me Up Before You Go-Go",15194531,0,0],
 [1985,"Simple Minds","Don't You (Forget About Me)",3158973,0,0],
 [1985,"Tears for Fears","Everybody Wants to Rule the World",88845911,0,0],
 [1985,"a-ha","The Sun Always Shines on T.V.",664115,0,0],
-[1986,"Bon Jovi","Livin' on a Prayer",538660022,0,1],
-[1986,"Europe","The Final Countdown",858371,0,1],
+[1986,"Bon Jovi","Livin' on a Prayer",538660022,0,0],
+[1986,"Europe","The Final Countdown",858371,0,0],
+[1986,"Kinderen voor Kinderen","Ik Ben Toch Zeker Sinterklaas Niet",1085675642,1,3],
 [1986,"The Bangles","Walk Like an Egyptian",610231,0,0],
 [1987,"Guns N' Roses","Sweet Child O' Mine",518458172,0,0],
-[1987,"Rick Astley","Never Gonna Give You Up",3786363472,0,1],
+[1987,"Rick Astley","Never Gonna Give You Up",3786363472,0,0],
 [1987,"U2","With or Without You",347363311,0,0],
-[1987,"Whitney Houston","I Wanna Dance with Somebody",75981528,0,1],
+[1987,"Whitney Houston","I Wanna Dance with Somebody",75981528,0,0],
 [1988,"Bobby McFerrin","Don't Worry Be Happy",3127387,0,0],
 [1988,"Tracy Chapman","Fast Car",2271563,0,0],
+[1989,"Kinderen voor Kinderen","Kip, Patat En Appelmoes",1093640522,1,3],
 [1989,"Madonna","Like a Prayer",664507,0,0],
 [1989,"Technotronic","Pump Up the Jam",2961498,0,0],
 [1989,"The B-52's","Love Shack",3929350,0,0],
@@ -2606,6 +2613,7 @@ const LIEDJES=[
 [1990,"Depeche Mode","Enjoy the Silence",68515055,0,0],
 [1990,"MC Hammer","U Can't Touch This",3136389,0,0],
 [1990,"Sinéad O'Connor","Nothing Compares 2 U",1787569267,0,0],
+[1991,"Kinderen voor Kinderen","Wakker Met Een Wijsje",1085089412,1,3],
 [1991,"Michael Jackson","Black or White",15593566,0,0],
 [1991,"Nirvana","Smells Like Teen Spirit",13693497,0,0],
 [1991,"R.E.M.","Losing My Religion",136334560,0,0],
@@ -2614,7 +2622,7 @@ const LIEDJES=[
 [1992,"Snap!","Rhythm Is a Dancer",3785942552,0,0],
 [1992,"Whitney Houston","I Will Always Love You",7675403,0,0],
 [1993,"2 Unlimited","No Limit",134706074,1,0],
-[1993,"Haddaway","What Is Love",3786149242,0,1],
+[1993,"Haddaway","What Is Love",3786149242,0,0],
 [1994,"Green Day","Basket Case",678044,0,0],
 [1994,"Marco Borsato","Dromen zijn bedrog",469441932,1,1],
 [1994,"Oasis","Live Forever",987064552,0,0],
@@ -2623,7 +2631,7 @@ const LIEDJES=[
 [1995,"Guus Meeuwis","Het is een nacht",3606660472,1,1],
 [1995,"Oasis","Wonderwall",985745702,0,0],
 [1996,"Backstreet Boys","Quit Playing Games (With My Heart)",4274199,0,0],
-[1996,"Spice Girls","Wannabe",3133738,0,1],
+[1996,"Spice Girls","Wannabe",3133738,0,0],
 [1997,"Anouk","Nobody's Wife",1101379222,1,0],
 [1997,"Aqua","Barbie Girl",1115044,0,1],
 [1997,"Chumbawamba","Tubthumping",1761718797,0,0],
@@ -2632,87 +2640,190 @@ const LIEDJES=[
 [1997,"The Verve","Bitter Sweet Symphony",398570642,0,0],
 [1998,"Britney Spears","...Baby One More Time",70016972,0,0],
 [1998,"Cher","Believe",786717,0,0],
+[1998,"Kabouter Plop","Kabouterdans",81778776,1,3],
 [1998,"Stardust","Music Sounds Better With You",695110932,0,0],
 [1998,"Vengaboys","Boom, Boom, Boom, Boom!!",1802253167,1,1],
-[1999,"Backstreet Boys","I Want It That Way",13141170,0,1],
-[1999,"Lou Bega","Mambo No. 5",434625962,0,1],
+[1999,"Backstreet Boys","I Want It That Way",13141170,0,0],
+[1999,"K3","Heyah Mama",81778472,1,3],
+[1999,"K3","I Love You Baby",81778478,1,3],
+[1999,"Lou Bega","Mambo No. 5",434625962,0,0],
 [1999,"Ricky Martin","Livin' la Vida Loca",13704591,0,0],
 [1999,"TLC","No Scrubs",1075781,0,0],
 [2000,"Bon Jovi","It's My Life",577487252,0,0],
 [2000,"Coldplay","Yellow",3128096,0,0],
 [2000,"Eminem","The Real Slim Shady",1109737,0,2],
+[2000,"K3","Alle Kleuren",3484216381,1,3],
+[2000,"K3","Leonardo",3484216411,1,3],
+[2000,"K3","Oma's Aan De Top",3484216421,1,3],
 [2001,"Gorillaz","Clint Eastwood",77528562,0,2],
+[2001,"K3","Tele-Romeo",3484216681,1,3],
+[2001,"K3","Blub, Ik Ben Een Vis",3484216801,1,3],
+[2001,"K3","Je Hebt Een Vriend",3484216731,1,3],
 [2001,"Kylie Minogue","Can't Get You Out of My Head",3138703,0,0],
 [2001,"Shakira","Whenever, Wherever",15211178,0,0],
 [2002,"Avril Lavigne","Complicated",15587465,0,0],
 [2002,"Eminem","Lose Yourself",1109731,0,2],
+[2002,"K3","Verliefd",3484769581,1,3],
 [2002,"Las Ketchup","Aserejé",476739462,0,1],
-[2003,"Beyoncé","Crazy in Love",609244,0,1],
+[2003,"Beyoncé","Crazy in Love",609244,0,0],
+[2003,"Frans Bauer","Heb Je Even Voor Mij",13250217,1,3],
+[2003,"K3","Oya Lélé",81778574,1,3],
+[2003,"K3","De 3 Biggetjes",81778596,1,3],
+[2003,"Kinderen voor Kinderen","Doe Maar Dik",1085553402,1,3],
 [2003,"OutKast","Hey Ya!",628266,0,2],
-[2003,"The White Stripes","Seven Nation Army",1153182282,0,1],
+[2003,"The White Stripes","Seven Nation Army",1153182282,0,0],
 [2004,"Franz Ferdinand","Take Me Out",4315684,0,0],
 [2004,"Green Day","American Idiot",773367,0,2],
+[2004,"K3","Liefdeskapitein",81778598,1,3],
+[2004,"K3","Superhero",81778622,1,3],
+[2004,"Kinderen voor Kinderen","Mijn Mobiel",1085385402,1,3],
 [2004,"Usher","Yeah!",13783449,0,2],
 [2005,"Gorillaz","Feel Good Inc.",3129407,0,0],
+[2005,"K3","Kuma He",81778624,1,3],
 [2005,"Madonna","Hung Up",679217,0,0],
 [2005,"Racoon","Love You More",3304292571,1,0],
 [2006,"Amy Winehouse","Rehab",2176852,0,2],
+[2006,"Jan Smit","Als De Morgen Is Gekomen",140899125,1,3],
+[2006,"K3","Ya Ya Yippee",81778648,1,3],
+[2006,"K3","Dokter Dokter",81778650,1,3],
 [2006,"Snow Patrol","Chasing Cars",607028642,0,0],
+[2007,"Jeroen van der Boom","Jij Bent Zo",117176578,1,3],
+[2007,"K3","Kusjesdag",81778672,1,3],
+[2007,"Mega Mindy","Mega Mindy Tijd",81778962,1,3],
 [2007,"Mika","Grace Kelly",646870592,0,0],
-[2007,"Rihanna","Umbrella",925106,0,1],
-[2008,"Coldplay","Viva la Vida",1097629422,0,1],
+[2007,"Nick & Simon","Kijk Omhoog",1627154202,1,3],
+[2007,"Rihanna","Umbrella",925106,0,0],
+[2008,"Coldplay","Viva la Vida",1097629422,0,0],
+[2008,"Gebroeders Ko","Schatje Mag Ik Je Foto?",3066067201,1,3],
+[2008,"Kinderen voor Kinderen","Buiten Spelen",1085396422,1,3],
 [2008,"Kings of Leon","Sex on Fire",15531170,0,2],
 [2008,"Lady Gaga","Poker Face",734508762,0,2],
-[2009,"Black Eyed Peas","I Gotta Feeling",130688210,0,1],
-[2009,"Lady Gaga","Bad Romance",4601933,0,1],
-[2010,"Adele","Rolling in the Deep",3644654092,0,1],
-[2010,"Bruno Mars","Just the Way You Are",3567616661,0,1],
-[2010,"Katy Perry","Firework",17135111,0,1],
-[2011,"Avicii","Levels",26614701,0,1],
+[2009,"Black Eyed Peas","I Gotta Feeling",130688210,0,0],
+[2009,"K3","MaMaSé!",81777988,1,3],
+[2009,"Lady Gaga","Bad Romance",4601933,0,0],
+[2010,"Adele","Rolling in the Deep",3644654092,0,0],
+[2010,"Bruno Mars","Just the Way You Are",3567616661,0,0],
+[2010,"Katy Perry","Firework",17135111,0,0],
+[2010,"Kinderen voor Kinderen","Hé Jullie!",1085553132,1,3],
+[2010,"Kinderen voor Kinderen","Chillen Op Mn Billen",1085553122,1,3],
+[2010,"Shakira","Waka Waka (This Time for Africa)",6121149,0,3],
+[2011,"Avicii","Levels",26614701,0,0],
 [2011,"Gers Pardoel","Ik neem je mee",14031261,1,1],
-[2011,"LMFAO","Party Rock Anthem",1001046662,0,1],
+[2011,"K3","Eyo!",81778696,1,3],
+[2011,"Kinderen voor Kinderen","Rock Het Schoolplein",1542306422,1,3],
+[2011,"LMFAO","Party Rock Anthem",1001046662,0,0],
 [2012,"Icona Pop","I Love It",75243612,0,2],
+[2012,"K3","Waar Zijn Die Engeltjes",81778720,1,3],
+[2012,"Kinderen voor Kinderen","Hallo Wereld",1534273492,1,3],
 [2012,"Macklemore & Ryan Lewis","Thrift Shop",61424045,0,2],
+[2012,"Nielson","Beauty & De Brains",3110715141,1,3],
 [2012,"PSY","Gangnam Style",60726278,0,1],
-[2013,"Avicii","Wake Me Up",70266756,0,1],
-[2013,"Daft Punk","Get Lucky",67238735,0,1],
-[2013,"Lorde","Royals",70403437,0,1],
-[2013,"Martin Garrix","Animals",2102633427,1,1],
+[2013,"Avicii","Wake Me Up",70266756,0,0],
+[2013,"Daft Punk","Get Lucky",67238735,0,0],
+[2013,"K3","Loko Le",81755036,1,3],
+[2013,"Kinderen voor Kinderen","Klaar Voor De Start",1701917197,1,3],
+[2013,"Kinderen voor Kinderen","Bewegen Is Gezond",1701917307,1,3],
+[2013,"Lorde","Royals",70403437,0,0],
+[2013,"Martin Garrix","Animals",2102633427,1,0],
+[2013,"Pharrell Williams","Happy",105243284,0,3],
+[2013,"Willemijn Verkaik","Laat het los",77408554,1,3],
+[2013,"Ylvis","The Fox (What Does the Fox Say?)",70054724,0,3],
+[2014,"Kinderen voor Kinderen","Feest!",1085569302,1,3],
+[2014,"Kinderen voor Kinderen","Doe De Kanga",1085569402,1,3],
 [2014,"Mark Ronson","Uptown Funk",92734438,0,1],
-[2014,"Taylor Swift","Shake It Off",602092492,0,1],
-[2014,"The Common Linnets","Calm After the Storm",77770560,1,1],
-[2015,"Major Lazer","Lean On",657813082,0,1],
-[2015,"The Weeknd","Can't Feel My Face",106506516,0,1],
+[2014,"Nielson","Sexy Als Ik Dans",3107757031,1,3],
+[2014,"Taylor Swift","Shake It Off",602092492,0,0],
+[2014,"The Common Linnets","Calm After the Storm",77770560,1,0],
+[2015,"K3","10.000 Luchtballonnen",126078577,1,3],
+[2015,"K3","Kus Van De Juf",126078585,1,3],
+[2015,"K3","Jij Bent De Bom!",126078587,1,3],
+[2015,"Kinderen voor Kinderen","Energie!",1085560312,1,3],
+[2015,"Major Lazer","Lean On",657813082,0,0],
+[2015,"Snollebollekes","Links Rechts",3066461811,1,3],
+[2015,"The Weeknd","Can't Feel My Face",106506516,0,0],
 [2016,"Drake","One Dance",124603270,0,0],
 [2016,"Justin Timberlake","CAN'T STOP THE FEELING!",132635814,0,1],
-[2016,"The Chainsmokers","Closer",129310248,0,1],
+[2016,"K3","Ushuaia",371496871,1,3],
+[2016,"Kinderen voor Kinderen","Hupsakee!",1085665072,1,3],
+[2016,"Kinderen voor Kinderen","Mijn Oma Die Vlogt",1085664992,1,3],
+[2016,"Pinkfong","Baby Shark",389398821,0,3],
+[2016,"Snollebollekes","Springen Nondeju",3066485491,1,3],
+[2016,"The Chainsmokers","Closer",129310248,0,0],
 [2017,"Ed Sheeran","Shape of You",139470659,0,1],
-[2017,"Luis Fonsi","Despacito",623698142,0,1],
+[2017,"K3","Pina Colada",443862532,1,3],
+[2017,"Kinderen voor Kinderen","Okido",1085180452,1,3],
+[2017,"Kinderen voor Kinderen","Gruwelijk Eng",1085180442,1,3],
+[2017,"Kinderen voor Kinderen","Haai Alarm!",1085180512,1,3],
+[2017,"Luis Fonsi","Despacito",623698142,0,0],
 [2018,"Ariana Grande","thank u, next",629899852,0,2],
-[2018,"Calvin Harris","One Kiss",482990352,0,1],
+[2018,"Calvin Harris","One Kiss",482990352,0,0],
 [2018,"Davina Michelle","Duurt te lang",558804602,1,1],
-[2019,"Billie Eilish","bad guy",655095912,0,1],
+[2018,"K3","Luka Luna",589044662,1,3],
+[2018,"Kinderen voor Kinderen","Fitlala",1085227382,1,3],
+[2018,"Kinderen voor Kinderen","Kom Erbij!",1085227372,1,3],
+[2018,"Nielson","IJskoud",558757062,1,3],
+[2018,"Suzan & Freek","Als Het Avond Is",575006832,1,3],
+[2019,"Billie Eilish","bad guy",655095912,0,0],
 [2019,"Duncan Laurence","Arcade",1144025002,1,1],
-[2019,"The Weeknd","Blinding Lights",908604612,0,1],
+[2019,"K3","Jij bent mijn Gigi",774492142,1,3],
+[2019,"Kinderen voor Kinderen","Pasapas",1085226712,1,3],
+[2019,"Kinderen voor Kinderen","Reis mee!",1085226612,1,3],
+[2019,"Kinderen voor Kinderen","Zwemdiploma, ABC",1085226672,1,3],
+[2019,"Snelle","Reünie",3575580271,1,3],
+[2019,"Suzan & Freek","Blauwe Dag",697644602,1,3],
+[2019,"The Weeknd","Blinding Lights",908604612,0,0],
 [2019,"Tones And I","Dance Monkey",739870792,0,1],
 [2020,"BTS","Dynamite",1560787612,0,1],
-[2020,"Miley Cyrus","Midnight Sky",1151534142,0,1],
-[2021,"Ed Sheeran","Bad Habits",1409072752,0,1],
+[2020,"K3","Dans van de farao",1115020582,1,3],
+[2020,"Kinderen voor Kinderen","En toen?",1067429382,1,3],
+[2020,"Miley Cyrus","Midnight Sky",1151534142,0,0],
+[2020,"Snelle","Smoorverliefd",3575624831,1,3],
+[2020,"Suzan & Freek","De Overkant",1035446462,1,3],
+[2021,"Bankzitters","Stapelgek",2144884877,1,3],
+[2021,"Ed Sheeran","Bad Habits",1409072752,0,0],
+[2021,"FLEMMING","Amsterdam",1523380172,1,3],
 [2021,"Goldband","Noodgeval",1439585052,1,2],
+[2021,"K3","Waterval",1582314652,1,3],
+[2021,"Kinderen voor Kinderen","Zij aan zij",1494752592,1,3],
+[2021,"Kinderen voor Kinderen","Worden wat je wil",1494752482,1,3],
+[2021,"MEAU","Dat heb jij gedaan",1465896812,1,3],
+[2021,"Mart Hoogkamer","Ik Ga Zwemmen",1424944872,1,3],
 [2021,"Måneskin","ZITTI E BUONI",1262536082,0,2],
 [2021,"Olivia Rodrigo","good 4 u",1378342622,0,2],
+[2021,"Suzan & Freek","Goud",1248904202,1,3],
+[2022,"Bankzitters","Je Blik Richting Mij",2098821587,1,3],
+[2022,"Claude","Ladada (Mon Dernier Mot)",3571678081,1,3],
 [2022,"David Guetta","I'm Good (Blue)",1874467717,0,2],
-[2022,"Harry Styles","As It Was",1703487577,0,1],
+[2022,"FLEMMING","Automatisch",1730701157,1,3],
+[2022,"FLEMMING","Zij Wil Mij",1613100472,1,3],
+[2022,"Harry Styles","As It Was",1703487577,0,0],
+[2022,"K3","Mango Mango",1975877047,1,3],
+[2022,"K3","Visje in het water",1975877017,1,3],
+[2022,"Kinderen voor Kinderen","FitTop10",1911759547,1,3],
+[2022,"Kinderen voor Kinderen","Gi-ga-groen",1911759507,1,3],
 [2022,"S10","De Diepte",1669976682,1,1],
-[2023,"Dua Lipa","Dance The Night",2299840635,0,1],
+[2023,"Dua Lipa","Dance The Night",2299840635,0,0],
+[2023,"Kinderen voor Kinderen","ZiggZagg",2441528985,1,3],
 [2023,"Miley Cyrus","Flowers",2105158337,0,1],
+[2023,"Roxy Dekker","Anne-Fleur Vakantie",2393909685,1,3],
+[2023,"Yves Berendse","Terug In De Tijd",3606656722,1,3],
 [2024,"Beyoncé","TEXAS HOLD 'EM",2658723742,0,2],
-[2024,"Billie Eilish","BIRDS OF A FEATHER",2801558052,0,1],
+[2024,"Billie Eilish","BIRDS OF A FEATHER",2801558052,0,0],
 [2024,"Joost Klein","Europapa",2668763592,1,1],
+[2024,"K3","Het Lied van de Zeemeermin",3041469841,1,3],
+[2024,"Kinderen voor Kinderen","Daba Die Daba Daa",2990020801,1,3],
+[2024,"Kinderen voor Kinderen","Lekker eigenwijs",2990020761,1,3],
 [2024,"ROSÉ","APT.",3050380851,0,1],
-[2024,"Sabrina Carpenter","Espresso",2743578151,0,2]];
+[2024,"Roxy Dekker","Gaan We Weg?",2861871732,1,3],
+[2024,"Sabrina Carpenter","Espresso",2743578151,0,2],
+[2025,"Claude","C'est La Vie",3571615191,1,3],
+[2025,"HUNTR/X","Golden",3412534581,0,3],
+[2025,"K3","Tik Tok Tobias",3629284352,1,3],
+[2025,"Kinderen voor Kinderen","Baila bailalaa",3627489892,1,3],
+[2025,"Saja Boys","Soda Pop",3412534561,0,3],
+[2026,"Kinderen voor Kinderen","Ola ole olee",4342667872,1,3]];
 const TEST_ID=11390027, MAX_PIJL=5, OPSLAG="duizendklapper.spel", GEHOORD="duizendklapper.gehoord", KEUZE="duizendklapper.keuze";
-const LIED=new Map(LIEDJES.map(([y,a,t,id,nl,v])=>[id,{y,a,t,id,nl:!!nl,kind:v===1}]));
+const LIED=new Map(LIEDJES.map(([y,a,t,id,nl,v])=>[id,{y,a,t,id,nl:!!nl,kind:v===1||v===3}]));
 const NAMEN=["Rotjes","Keukenmeiden","Grondbloemen","Vuurpijlen","Sterretjes","Zevenklappers","Strijkers","Vlinders"];
 const $=s=>document.querySelector(s), app=$("#app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -2726,27 +2837,34 @@ const metKind=()=>K.jong.slice(0,K.aantal).some(Boolean);
 let S=null, scherm="begin", bericht="";
 
 /* ---------- Spelregels ---------- */
-const poel=o=>LIEDJES.filter(l=>l[0]>=o.van&&l[0]<o.tot+10&&(o.nl||!l[4])&&!(o.kind&&l[5]===2)).map(l=>l[3]);
-const nodig=o=>o.aantal*o.doel+12;
-function maakStapel(o,niet=[]){
-  const geh=new Set(lees(GEHOORD,[])), uit=new Set(niet), alle=schud(poel(o).filter(i=>!uit.has(i)));
+const poel=o=>LIEDJES.filter(l=>l[0]>=o.van&&l[0]<o.tot+10&&(o.nl||!l[4])&&l[5]!==3&&!(o.kind&&l[5]===2)).map(l=>l[3]);
+const kpoel=LIEDJES.filter(l=>l[5]===1||l[5]===3).map(l=>l[3]); // Kinderhulp: kindermuziek en kinderhits, los van periode en acts
+const nodig=o=>(o.aantal-o.jong.slice(0,o.aantal).filter(Boolean).length)*o.doel+12;
+function maakStapel(lijst,niet=[]){
+  const geh=new Set(lees(GEHOORD,[])), uit=new Set(niet), alle=schud(lijst.filter(i=>!uit.has(i)));
   return [...alle.filter(i=>geh.has(i)),...alle.filter(i=>!geh.has(i))]; // pop() pakt eerst wat nog niet geweest is
 }
-function trek(jong){
-  if(!S.stapel.length)S.stapel=maakStapel(S,[...S.teams.flatMap(t=>t.k),S.lied]);
-  const j=jong?S.stapel.map(i=>LIED.get(i).kind).lastIndexOf(true):-1, id=j<0?S.stapel.pop():S.stapel.splice(j,1)[0]; let g=lees(GEHOORD,[]).filter(i=>i!==id); g.push(id);
+/* Kinderhulp trekt uit een eigen stapel, liefst een jaar dat niet vlak naast de kaarten van het team ligt */
+function trek(jong,kaarten=[]){
+  const st=jong?"kst":"stapel";
+  if(!S[st]?.length)S[st]=maakStapel(jong?kpoel:poel(S),[...S.teams.flatMap(t=>t.k),S.lied]);
+  let i=S[st].length-1;
+  if(jong){const ruim=S[st].map(id=>Math.min(99,...kaarten.map(k=>Math.abs(LIED.get(k).y-LIED.get(id).y))));
+    for(const a of [4,3,2,1]){const p=ruim.map(r=>r>=a).lastIndexOf(true);if(p>=0){i=p;break}}}
+  const id=S[st].splice(i,1)[0]; for(const x of ["stapel","kst"])if(S[x])S[x]=S[x].filter(n=>n!==id);
+  let g=lees(GEHOORD,[]).filter(i=>i!==id); g.push(id);
   if(g.length>LIEDJES.length*.8)g=g.slice(-LIEDJES.length*.4|0);
   schrijf(GEHOORD,g); S.wis=(S.wis||0)+1;S.gok=null; return id;
 }
 function nieuwSpel(){
   K.kind=metKind();S={v:1,kind:K.kind,doel:K.doel,van:K.van,tot:K.tot,nl:K.nl,teams:[],ronde:1,extra:false,lied:null,stapel:[],log:[]};
-  S.stapel=maakStapel(K);
+  S.stapel=maakStapel(poel(K));
   S.teams=K.namen.slice(0,K.aantal).map((n,i)=>({n:n.trim()||NAMEN[i],k:[trek(K.jong[i])],v:2,j:!!K.jong[i]}));
   S.spelers=S.teams.map((_,i)=>i); S.pos=0; beurt();
 }
 const wie=()=>S.spelers[S.pos], team=()=>S.teams[wie()];
 function beurt(){
-  Object.assign(S,{fase:"klaar",hint:!!team().j,inzet:[],goed:null,echt:null,genoemd:false,lied:trek(team().j),plek:Math.ceil(team().k.length/2)});
+  Object.assign(S,{fase:"klaar",hint:!!team().j,inzet:[],goed:null,echt:null,genoemd:false,lied:trek(team().j,team().k),plek:Math.ceil(team().k.length/2)});
   scherm="spel"; stopGeluid(); laad(S.lied).catch(()=>{}); bewaar(); teken();
 }
 const past=(k,plek,y)=>(plek===0||LIED.get(k[plek-1]).y<=y)&&(plek===k.length||y<=LIED.get(k[plek]).y);
@@ -2843,7 +2961,7 @@ async function speel(){
   }
 }
 function mis(f){clearTimeout(wacht);adres.delete(doelId());wil=laadt=false;audio.pause();bron=null;fout=f;
-  if(f==="leeg"&&!testen&&S.fase==="speel"){fout="";S.lied=trek(team().j);S.hint=!!team().j;bericht="Dat fragment ontbreekt bij Deezer. Jullie krijgen gratis een ander nummer.";bewaar();teken();speel();return}
+  if(f==="leeg"&&!testen&&S.fase==="speel"){fout="";S.lied=trek(team().j,team().k);S.hint=!!team().j;bericht="Dat fragment ontbreekt bij Deezer. Jullie krijgen gratis een ander nummer.";bewaar();teken();speel();return}
   status()}
 function pauze(){wil=laadt=false;clearTimeout(wacht);audio.pause();status()}
 function stopGeluid(){wil=laadt=false;fout="";clearTimeout(wacht);audio.pause();bron=null}
@@ -2890,7 +3008,7 @@ function begin(){
   let tros="";for(let i=0;i<9;i++){const x=22+i*44;tros+=`<g transform="translate(${x} ${34+(i%2)*10}) rotate(${(i%3-1)*5})"><path d="M0-14V4" stroke="#f7ebcd" stroke-width="3"/><rect x="-14" y="2" width="28" height="92" rx="4" fill="${i%2?"#0f4230":"#f7ebcd"}"/><rect x="-14" y="14" width="28" height="7" fill="#f8c324"/><rect x="-14" y="75" width="28" height="7" fill="#f8c324"/></g>`}
   return `<div class="begin"><section class="etiket"><h1>Duizend&shy;klapper</h1><p>Hoor een nummer, leg het op de juiste plek in de tijd en houd het rotje.</p>
   <svg class="tros" viewBox="0 0 396 150" aria-hidden="true"><path d="M0 22H396" stroke="#f7ebcd" stroke-width="6" stroke-dasharray="9 3"/>${tros}</svg>
-  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.</p></section>
+  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.1.</p></section>
   <section class="instel">
   ${verder?`<div class="veld">${knop("verder","Verder met het bewaarde spel","hoofd start")}<span class="uitleg">Ronde ${op.ronde}, ${op.teams.map(t=>esc(t.n)+" "+t.k.length).join(", ")}</span></div>`:""}
   <div class="veld"><span class="lab">Teams</span><div class="groep">${knop("min","−","",`aria-label="Minder teams" ${K.aantal<3?"disabled":""}`)}<span class="tel slab">${K.aantal}</span>${knop("plus","+","",`aria-label="Meer teams" ${K.aantal>7?"disabled":""}`)}</div></div>
@@ -2898,7 +3016,7 @@ function begin(){
   <div class="veld"><span class="lab">Winnen bij</span><div class="groep">${[5,7,10].map(d=>knop("doel"+d,d+" kaarten","",`aria-pressed="${K.doel===d}"`)).join("")}</div></div>
   <div class="veld"><span class="lab">Periode</span>${kies("van",K.van)}<span>t/m</span>${kies("tot",K.tot)}</div>
   <div class="veld"><span class="lab">Nederlandse acts</span><div class="groep">${knop("nl1","Meedoen","",`aria-pressed="${K.nl}"`)}${knop("nl0","Weglaten","",`aria-pressed="${!K.nl}"`)}</div></div>
-  <p class="${krap?"waarsch":"uitleg"}" role="status">${p} nummers in deze selectie${K.kind?", zonder grove teksten":""}.${krap?` Voor ${K.aantal} teams tot ${K.doel} kaarten zijn er ${n} nodig: kies een ruimere periode of minder kaarten.`:""}</p>
+  <p class="${krap?"waarsch":"uitleg"}" role="status">${p} nummers in deze selectie${K.kind?`, zonder grove teksten. Teams met Kinderhulp krijgen ${kpoel.length} eigen kindernummers`:""}.${krap?` Voor deze teams tot ${K.doel} kaarten zijn er ${n} nodig: kies een ruimere periode of minder kaarten.`:""}</p>
   <div class="rijtje">${knop("start",verder?"Nieuw spel beginnen":"Start het spel",verder?"":"hoofd start",krap?"disabled":"")}${knop("koppel","Telefoons koppelen")}${knop("test","Geluidstest")}${knop("regels","Spelregels")}${document.fullscreenEnabled||document.webkitFullscreenEnabled?knop("vol","Volledig scherm"):""}</div>
   </section></div>`;
 }
@@ -2961,7 +3079,7 @@ const REGELS=()=>`<h2>Spelregels</h2><ul>
 <li>Noem je artiest én titel vóór de onthulling, dan krijg je 1 vuurpijl.</li>
 <li>Ander nummer kost 1 vuurpijl. Het decennium als hint kost er 2.</li>
 <li>Denkt een ander team dat het fout ligt? Zet 1 vuurpijl in op "Klopt niet!". Gelijk: 2 terug. Ongelijk: kwijt.</li>
-<li>Kinderhulp per team: vooral bekende nummers, het decennium gratis als hint, en artiest óf titel is genoeg voor een vuurpijl. Nummers met grove tekst vallen dan voor iedereen weg.</li>
+<li>Kinderhulp per team: eigen kindermuziek en kinderhits (K3, Kinderen voor Kinderen, Snollebollekes), het decennium gratis als hint, en artiest óf titel is genoeg voor een vuurpijl. Andere teams krijgen dan geen nummers met grove tekst.</li>
 <li>Discussie? Met de juryknop draai je de uitslag om. Te snel doorgeklikt? Kies Vorige uitslag aanpassen.</li>
 <li>Wie het doel haalt, wint aan het eind van de ronde. Bij gelijke stand spelen de koplopers een extra ronde.</li>
 </ul><p><b>Bediening:</b> spatie is afspelen of pauze, ◀ ▶ kiest de plek, ▲ ▼ springt langs de knoppen, enter bevestigt. Aanraken of klikken kan ook.</p>
@@ -2984,7 +3102,7 @@ const act={
   onthul(){roffel();return 1},herstel(){herstel();return 1},log(){toonLog()},jury(){S.goed=!S.goed;bewaar();teken();feestOfPech();return 1},genoemd(){S.genoemd=!S.genoemd},
   volgende(){volgende();return 1}
 };
-function nieuwNummer(){stopGeluid();S.lied=trek(team().j);S.hint=!!team().j;bericht="";speel()}
+function nieuwNummer(){stopGeluid();S.lied=trek(team().j,team().k);S.hint=!!team().j;bericht="";speel()}
 let laatst=-1e4;
 function doe(a){
   const m=a.match(/^inzet(\d)$/);
@@ -3155,7 +3273,7 @@ function startMobiel(){
       const f=st.f,mijn=st.w===ik.t,an=st.teams[st.w],p=plek??st.p;kop=esc(t.n);
       if(f!=="lobby")rechts=`${t.k.length}/${st.doel} &nbsp;${f==="protest"&&st.inz.includes(ik.t)?t.v-1:t.v}${PIJL}`;
       const eigen=`<h3>Jullie tijdlijn</h3>${lijst(t,false,-1)}`;
-      if(f==="lobby"){b=`<h2>Jullie doen mee!</h2><p>Zodra het spel op de tv begint, verschijnt hier jullie tijdlijn.</p><label for="mnaam">Teamnaam</label><input id="mnaam" maxlength="18" autocomplete="off" value="${esc(t.n)}">${kn("naam","Naam opslaan")}${kn("jong",`Kinderhulp ${t.j?"staat aan":"aanzetten"}<small>Bekende nummers en gratis hints</small>`,"",`aria-pressed="${!!t.j}"`)}${kn("wissel-team","Ander team kiezen")}`}
+      if(f==="lobby"){b=`<h2>Jullie doen mee!</h2><p>Zodra het spel op de tv begint, verschijnt hier jullie tijdlijn.</p><label for="mnaam">Teamnaam</label><input id="mnaam" maxlength="18" autocomplete="off" value="${esc(t.n)}">${kn("naam","Naam opslaan")}${kn("jong",`Kinderhulp ${t.j?"staat aan":"aanzetten"}<small>Kindermuziek en gratis hints</small>`,"",`aria-pressed="${!!t.j}"`)}${kn("wissel-team","Ander team kiezen")}`}
       else if(f==="klaar"){b=mijn?`<h2 class="nu">Jullie zijn aan de beurt!</h2><p>Klaar om te luisteren? De muziek komt uit de tv.</p>${eigen}`:`<h2>${esc(an.n)} is aan de beurt</h2><p>Luister mee: straks mag je roepen dat het niet klopt.</p>${eigen}`;if(mijn)voet=kn("aan","Steek de lont aan","hoofd")}
       else if(f==="speel"&&mijn){
         const fo=st.fout?`<div class="meld">${st.fout==="tik"?"Tik op het toestel van de spelleider op afspelen.":"De muziek laadt niet. Controleer het internet van de tv-telefoon."}</div><div class="rijtje">${kn("opnieuw","Opnieuw proberen")}${kn("gratis","Gratis ander nummer")}</div>`:"";
