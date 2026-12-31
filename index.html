@@ -2888,7 +2888,7 @@ function afrekening(){
 }
 let rol=false;
 function roffel(){
-  if(rol)return;pauze();try{audio.currentTime=0}catch{} // muziek stopt bij het onthullen
+  if(rol)return;pauze(1.6);try{audio.currentTime=0}catch{} // muziek stopt bij het onthullen
   if(rustig)return onthul();
   rol=true;const k=beurtSleutel(),h=$(".kop h2"),p=$(".kop p");if(p)p.textContent="";document.querySelectorAll(".acties .knop").forEach(b=>b.disabled=true);
   let i=0;(function stap(){
@@ -2939,17 +2939,46 @@ function jsonp(id){return new Promise((ok,nee)=>{
   s.onerror=()=>klaar(()=>nee(Error("net")));
   s.src="https://api.deezer.com/track/"+id+"?output=jsonp&callback="+cb; document.head.append(s);
 })}
+const bruikbaar=c=>c&&(c.b||Date.now()-c.t<3e5), bezig=new Map();
 async function laad(id,vers){
-  const c=adres.get(id); if(c&&!vers&&Date.now()-c.t<3e5){zet(id,c.u);return c.u}
+  const c=adres.get(id); if(c&&(c.b||!vers)&&bruikbaar(c)){zet(id,c.u);return c.u}
+  if(!bezig.has(id))bezig.set(id,haal(id).finally(()=>bezig.delete(id)));
+  const u=await bezig.get(id); if(id===doelId())zet(id,u); return u;
+}
+async function haal(id){
   let u; try{u=await jsonp(id)}catch(e){if(e.message==="leeg")throw e;await new Promise(r=>setTimeout(r,1200));u=await jsonp(id)}
-  adres.set(id,{u,t:Date.now()}); if(id===doelId())zet(id,u); return u;
+  const b=await Promise.race([zacht(u).catch(()=>null),new Promise(r=>setTimeout(r,5000,null))]); // lukt het niet, dan gewoon het fragment zelf
+  adres.set(id,b?{u:URL.createObjectURL(b.wav),b:b.buf,t:Date.now()}:{u,t:Date.now()});
+  for(const [k,c] of adres)if(c.b&&k!==id&&k!==bron&&k!==doelId()){URL.revokeObjectURL(c.u);adres.delete(k)} // niets langer in het geheugen dan nodig
+  return adres.get(id).u;
+}
+/* Fades zitten in het geluid zelf, want een iPhone negeert audio.volume */
+const FADE_IN=1.8, FADE_UIT=3.5;
+async function zacht(u){
+  const a=await fetch(u);if(!a.ok)throw Error("net");const d=await a.arrayBuffer(),C=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+  const buf=await new C(2,1,44100).decodeAudioData(d),n=buf.length,h=buf.sampleRate,k=Math.min(2,buf.numberOfChannels);if(buf.duration<8)throw Error("kort");
+  const fi=FADE_IN*h,fu=FADE_UIT*h,ch=[...Array(k)].map((_,c)=>buf.getChannelData(c));
+  for(const x of ch){for(let i=0;i<fi;i++)x[i]*=Math.sin(i/fi*Math.PI/2)**2;for(let i=0;i<fu;i++)x[n-1-i]*=Math.sin(i/fu*Math.PI/2)**2}
+  const v=new DataView(new ArrayBuffer(44)),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0))),p=new Int16Array(n*k);
+  w(0,"RIFF");v.setUint32(4,36+n*k*2,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,k,true);v.setUint32(24,h,true);v.setUint32(28,h*k*2,true);v.setUint16(32,k*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,n*k*2,true);
+  for(let c=0;c<k;c++)for(let i=0,x=ch[c];i<n;i++)p[i*k+c]=Math.max(-1,Math.min(1,x[i]))*32767;
+  return {wav:new Blob([v,p],{type:"audio/wav"}),buf};
+}
+/* Vroegtijdig stoppen: de speler stopt en het laatste stukje sterft weg via de effectenroute */
+let staart=null;
+function stopStaart(){if(staart){try{staart.stop()}catch{}staart=null}}
+function sterfWeg(sec){
+  const b=adres.get(bron)?.b,c=ctx,t=audio.currentTime;if(!b||!speelt()||!c||c.state!=="running"||t>b.duration-.2)return;
+  stopStaart();const s=staart=c.createBufferSource(),g=c.createGain(),n=c.currentTime;s.buffer=b;s.connect(g).connect(c.destination);
+  g.gain.setValueAtTime(1,n);for(let i=1;i<=10;i++)g.gain.linearRampToValueAtTime(Math.cos(i/10*Math.PI/2)**2,n+sec*i/10);
+  s.onended=()=>{if(staart===s)staart=null};s.start(n,t);s.stop(n+sec+.05);
 }
 let testen=false;
 const doelId=()=>testen?TEST_ID:S&&S.lied;
 function zet(id,u){if(bron!==id||audio.src!==u){bron=id;audio.src=u}}
 async function speel(){
-  wil=true;fout="";const id=doelId();audioCtx();
-  const c=adres.get(id), direct=c&&Date.now()-c.t<3e5;
+  stopStaart();wil=true;fout="";const id=doelId();audioCtx();
+  const c=adres.get(id), direct=bruikbaar(c);
   if(!direct){laadt=true;if(bron===null||bron!==id){bron="stil";audio.src=STIL;audio.play().catch(()=>{})}status()} // ontgrendelt geluid op iPhone binnen de tik
   try{
     if(!direct)await laad(id,true);else zet(id,c.u);
@@ -2966,8 +2995,8 @@ async function speel(){
 function mis(f){clearTimeout(wacht);adres.delete(doelId());wil=laadt=false;audio.pause();bron=null;fout=f;
   if(f==="leeg"&&!testen&&S.fase==="speel"){fout="";S.lied=trek(team().j,team().k);S.hint=!!team().j;bericht="Dat fragment ontbreekt bij Deezer. Jullie krijgen gratis een ander nummer.";bewaar();teken();speel();return}
   status()}
-function pauze(){wil=laadt=false;clearTimeout(wacht);audio.pause();status()}
-function stopGeluid(){wil=laadt=false;fout="";clearTimeout(wacht);audio.pause();bron=null}
+function pauze(sec=.5){sterfWeg(sec);wil=laadt=false;clearTimeout(wacht);audio.pause();status()}
+function stopGeluid(){sterfWeg(.8);wil=laadt=false;fout="";clearTimeout(wacht);audio.pause();bron=null}
 const speelt=()=>wil&&!audio.paused&&!audio.ended&&bron!=="stil";
 audio.addEventListener("playing",()=>{if(bron!=="stil"){laadt=false;clearTimeout(wacht);status()}});
 audio.addEventListener("pause",()=>{if(!laadt&&bron!=="stil"){wil=false;status()}});
@@ -3019,7 +3048,7 @@ function begin(){
   let tros="";for(let i=0;i<9;i++){const x=22+i*44;tros+=`<g transform="translate(${x} ${34+(i%2)*10}) rotate(${(i%3-1)*5})"><path d="M0-14V4" stroke="#f7ebcd" stroke-width="3"/><rect x="-14" y="2" width="28" height="92" rx="4" fill="${i%2?"#0f4230":"#f7ebcd"}"/><rect x="-14" y="14" width="28" height="7" fill="#f8c324"/><rect x="-14" y="75" width="28" height="7" fill="#f8c324"/></g>`}
   return `<div class="begin"><section class="etiket"><h1>Duizend&shy;klapper</h1><p>Hoor een nummer, leg het op de juiste plek in de tijd en houd het rotje.</p>
   <svg class="tros" viewBox="0 0 396 150" aria-hidden="true"><path d="M0 22H396" stroke="#f7ebcd" stroke-width="6" stroke-dasharray="9 3"/>${tros}</svg>
-  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.2.</p></section>
+  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.3.</p></section>
   <section class="instel">
   ${verder?`<div class="veld">${knop("verder","Verder met het bewaarde spel","hoofd start")}<span class="uitleg">Ronde ${op.ronde}, ${op.teams.map(t=>esc(t.n)+" "+t.k.length).join(", ")}</span></div>`:""}
   <div class="veld"><span class="lab">Teams</span><div class="groep">${knop("min","−","",`aria-label="Minder teams" ${K.aantal<3?"disabled":""}`)}<span class="tel slab">${K.aantal}</span>${knop("plus","+","",`aria-label="Meer teams" ${K.aantal>7?"disabled":""}`)}</div></div>
@@ -3104,7 +3133,7 @@ const act={
   regels(){venster(REGELS())},sluit(){dlg.close()},
   koppel(){toonQR()},
   test(){testen=true;stopGeluid();laad(TEST_ID).catch(()=>{});venster(`<h2>Geluidstest</h2><p>Zet het volume van de tv en van dit apparaat goed. Je hoort een nummer dat niet in het spel zit.</p><p id="tt" role="status"></p><div class="rijtje">${knop("opnieuw","Speel testgeluid","rood")}${knop("pauze","Stop")}${knop("sluit","Klaar")}</div>`)},
-  pauze,opnieuw(){speel()},wissel(){wissel()},
+  pauze(){pauze()},opnieuw(){speel()},wissel(){wissel()},
   vol(){const d=document,e=d.documentElement;d.fullscreenElement||d.webkitFullscreenElement?(d.exitFullscreen||d.webkitExitFullscreen).call(d):(e.requestFullscreen||e.webkitRequestFullscreen).call(e)},
   proef(){audioCtx();const n=new Date();verschuif=new Date(n.getFullYear(),11,31,23,59,49).getTime()-n.getTime();vorige=null;klokTik()},
   menu(){stopGeluid();scherm="begin"},
