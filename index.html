@@ -79,6 +79,9 @@ select{width:auto;color:var(--creme)}
 .lont .as{left:0;background:var(--diep)}
 .lont .touw{width:calc((100% - var(--u)*7)*(1 - var(--p)));background:repeating-linear-gradient(115deg,var(--creme) 0 calc(var(--u)*.6),#c9b27a 0 calc(var(--u)*1))}
 .lont .vonk{position:absolute;top:50%;left:calc((100% - var(--u)*7)*var(--p));width:calc(var(--u)*4.4);height:calc(var(--u)*4.4);transform:translate(-50%,-50%);opacity:0}
+.tijd60 .touw{background:var(--geel)}
+.tijd{display:inline-block;min-width:3.8em;text-align:center;border-radius:6px;padding:0 .35em;background:var(--creme);color:var(--inkt);font-variant-numeric:tabular-nums}
+.lont.nood .eind,.tijd.nood{animation:nood 1s steps(1) infinite}@keyframes nood{50%{background:var(--geel);color:var(--inkt)}}
 .lont.aan .vonk{opacity:1;animation:vonk .28s steps(2) infinite}
 @keyframes vonk{50%{transform:translate(-50%,-50%) rotate(38deg) scale(.8)}}
 .lont .eind{position:absolute;right:0;top:0;height:100%;width:calc(var(--u)*7);background:var(--rood);border:solid var(--geel);border-width:0 calc(var(--u)*.6);border-radius:calc(var(--u)*.6);display:grid;place-items:center;font-size:calc(var(--u)*2.8);color:var(--creme)}
@@ -178,7 +181,7 @@ dialog:has(.qr){width:min(94vw,calc(var(--vh)*165));padding:calc(var(--u)*2)}
  .draai{display:grid;place-items:center;text-align:center;position:fixed;inset:0;background:var(--groen);z-index:4;padding:2em;font-size:22px}
  dialog ul{columns:1}
 }
-@media(prefers-reduced-motion:reduce){.rotje,.lont.aan .vonk{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.rotje,.lont.aan .vonk,.nood,.nood .eind{animation:none!important}}
 </style>
 </head>
 <body>
@@ -2854,7 +2857,7 @@ function trek(jong,kaarten=[]){
   const id=S[st].splice(i,1)[0]; for(const x of ["stapel","kst"])if(S[x])S[x]=S[x].filter(n=>n!==id);
   let g=lees(GEHOORD,[]).filter(i=>i!==id); g.push(id);
   if(g.length>LIEDJES.length*.8)g=g.slice(-LIEDJES.length*.4|0);
-  schrijf(GEHOORD,g); S.wis=(S.wis||0)+1;S.gok=null; return id;
+  schrijf(GEHOORD,g); S.wis=(S.wis||0)+1;S.gok=null;S.tot=null; return id;
 }
 function nieuwSpel(){
   K.kind=metKind();S={v:1,kind:K.kind,doel:K.doel,van:K.van,tot:K.tot,nl:K.nl,teams:[],ronde:1,extra:false,lied:null,stapel:[],log:[]};
@@ -2895,7 +2898,7 @@ function roffel(){
   })();
 }
 function toonLog(){const l=[...(S.log||[])].reverse();venster(`<h2>Gespeelde nummers</h2>${l.length?`<ul>${l.map(i=>LIED.get(i)).map(x=>`<li><b>${x.y}</b> ${esc(x.a)}, ${esc(x.t)}</li>`).join("")}</ul>`:"<p>Er is nog geen nummer onthuld.</p>"}<div class="rijtje">${knop("sluit","Sluiten","rood")}</div>`)}
-function onthul(){S.echt=S.goed=past(team().k,S.plek,LIED.get(S.lied).y);S.fase="uitslag";if(gokGoed())S.genoemd=true;bewaar();teken();feestOfPech()}
+function onthul(){S.tot=null;S.echt=S.goed=past(team().k,S.plek,LIED.get(S.lied).y);S.fase="uitslag";if(gokGoed())S.genoemd=true;bewaar();teken();feestOfPech()}
 function feestOfPech(){if(S.goed){const r=$(".rotje.goed")?.getBoundingClientRect();knal();r&&barst(r.left+r.width/2,r.top+r.height/2,innerHeight*.5)}else sis()}
 function volgende(){
   const {vorig,...nu}=S,bewaard=JSON.stringify(nu);
@@ -2968,9 +2971,17 @@ function stopGeluid(){wil=laadt=false;fout="";clearTimeout(wacht);audio.pause();
 const speelt=()=>wil&&!audio.paused&&!audio.ended&&bron!=="stil";
 audio.addEventListener("playing",()=>{if(bron!=="stil"){laadt=false;clearTimeout(wacht);status()}});
 audio.addEventListener("pause",()=>{if(!laadt&&bron!=="stil"){wil=false;status()}});
-audio.addEventListener("ended",()=>{if(bron!=="stil"){wil=false;status()}});
+audio.addEventListener("ended",()=>{if(bron!=="stil"){wil=false;status();startTijd()}});
 audio.addEventListener("error",()=>{if(bron!=="stil"&&bron!==null&&wil)mis("net");else if(bron!=="stil")adres.delete(bron)});
 function wissel(){speelt()||laadt?pauze():speel()}
+
+/* ---------- Na het fragment: 60 seconden bedenktijd, daarna volgt vanzelf de onthulling ---------- */
+const BEDENK=60, bedenkt=()=>!!(S&&S.tot)&&scherm==="spel"&&(S.fase==="speel"||S.fase==="protest"), telStil=()=>nj.open||dlg.open;
+function startTijd(){if(testen||scherm!=="spel"||!S||S.tot||bron!==S.lied||S.fase!=="speel"&&S.fase!=="protest"||rol)return;S.tot=Date.now()+BEDENK*1000;bewaar();teken()}
+let tikV=Date.now(),tikS=0;
+setInterval(()=>{const n=Date.now(),d=n-tikV;tikV=n;if(!bedenkt()||rol)return;
+  if(telStil()||d>2000){S.tot+=d;return} // venster open of toestel sliep: de tijd staat stil
+  const rest=Math.ceil((S.tot-n)/1000);if(rest>0&&rest<=10&&rest!==tikS)ruis(.05,1500,.3);tikS=rest;if(rest<=0)roffel()},100);
 
 let ctx;
 function audioCtx(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.state!=="running"&&ctx.resume()}catch{}return ctx}
@@ -3008,7 +3019,7 @@ function begin(){
   let tros="";for(let i=0;i<9;i++){const x=22+i*44;tros+=`<g transform="translate(${x} ${34+(i%2)*10}) rotate(${(i%3-1)*5})"><path d="M0-14V4" stroke="#f7ebcd" stroke-width="3"/><rect x="-14" y="2" width="28" height="92" rx="4" fill="${i%2?"#0f4230":"#f7ebcd"}"/><rect x="-14" y="14" width="28" height="7" fill="#f8c324"/><rect x="-14" y="75" width="28" height="7" fill="#f8c324"/></g>`}
   return `<div class="begin"><section class="etiket"><h1>Duizend&shy;klapper</h1><p>Hoor een nummer, leg het op de juiste plek in de tijd en houd het rotje.</p>
   <svg class="tros" viewBox="0 0 396 150" aria-hidden="true"><path d="M0 22H396" stroke="#f7ebcd" stroke-width="6" stroke-dasharray="9 3"/>${tros}</svg>
-  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.1.</p></section>
+  <p class="klein">Inhoud: ${LIEDJES.length} nummers, ${LIEDJES[0][0]} t/m ${LIEDJES.at(-1)[0]}. Alleen de muziek knalt. Fragmenten via Deezer, dus internet is nodig. Versie 2.2.</p></section>
   <section class="instel">
   ${verder?`<div class="veld">${knop("verder","Verder met het bewaarde spel","hoofd start")}<span class="uitleg">Ronde ${op.ronde}, ${op.teams.map(t=>esc(t.n)+" "+t.k.length).join(", ")}</span></div>`:""}
   <div class="veld"><span class="lab">Teams</span><div class="groep">${knop("min","−","",`aria-label="Minder teams" ${K.aantal<3?"disabled":""}`)}<span class="tel slab">${K.aantal}</span>${knop("plus","+","",`aria-label="Meer teams" ${K.aantal>7?"disabled":""}`)}</div></div>
@@ -3032,7 +3043,7 @@ function spel(){
     rij=t.k.map(i=>rotje(i)).join(""); act=(S.vorig?knop("herstel","Vorige uitslag aanpassen"):"")+((S.log||[]).length?knop("log","Gespeelde nummers"):"")+knop("aan","Steek de lont aan","hoofd");
   }else if(f==="speel"||f==="protest"){
     n++;
-    mid=`<div class="kop"><h2>${f==="speel"?"Waar hoort dit nummer?":"Klopt niet?"}</h2><p>${S.hint?`Hint: <strong>${dec(Math.floor(L.y/10)*10)}</strong>${f==="speel"&&t.j?"<br>Noem artiest of titel voor een extra vuurpijl":""}`:f==="speel"?t.j?"Noem artiest of titel voor een extra vuurpijl":"Noem artiest en titel hardop voor een extra vuurpijl":"Andere teams mogen 1 vuurpijl inzetten"}</p></div>${lont}`;
+    mid=`<div class="kop"><h2>${f==="speel"?S.tot?"Laatste minuut!":"Waar hoort dit nummer?":"Klopt niet?"}</h2><p>${S.hint?`Hint: <strong>${dec(Math.floor(L.y/10)*10)}</strong>${f==="speel"&&t.j?"<br>Noem artiest of titel voor een extra vuurpijl":""}`:f==="speel"?t.j?"Noem artiest of titel voor een extra vuurpijl":"Noem artiest en titel hardop voor een extra vuurpijl":"Andere teams mogen 1 vuurpijl inzetten"}</p></div>${lont}`;
     const g=`<div class="rotje vraag"><div><span class="j slab">?</span></div></div>`;
     t.k.forEach((id,i)=>{if(i===S.plek)rij+=g;rij+=rotje(id,f==="speel"?"klik":"",`data-kaart="${i}"`)}); if(S.plek===t.k.length)rij+=g;
     act=f==="speel"?knop("links","◀","kant",'aria-label="Naar links"'+(S.plek?"":" disabled"))+knop("rechts","▶","kant",'aria-label="Naar rechts"'+(S.plek<t.k.length?"":" disabled"))+afspeel
@@ -3057,7 +3068,7 @@ function spel(){
 /* Werkt alleen de geluidsdelen bij, zonder het scherm opnieuw te tekenen */
 function status(){
   const w=$("#wis");if(w)w.textContent=laadt?"Laden…":speelt()?"Pauze":bron===doelId()&&audio.currentTime>0&&!audio.ended?"Verder":S&&S.fase==="uitslag"?"Nog eens horen":"Afspelen";
-  $(".lont")?.classList.toggle("aan",speelt());
+  $(".lont")?.classList.toggle("aan",speelt()||bedenkt());
   const m=$("#meld");if(m){const gratis=S.fase==="speel"?knop("gratis","Gratis ander nummer"):"";
     m.innerHTML=fout==="net"?`<div class="melding">Deezer is niet bereikbaar. Controleer het internet.${knop("opnieuw","Opnieuw proberen")}${gratis}</div>`
     :fout==="tik"?`<div class="melding">De browser hield het geluid tegen.${knop("opnieuw","Tik om af te spelen")}</div>`
@@ -3065,7 +3076,9 @@ function status(){
   $(".midden")?.classList.toggle("met",!!(m&&m.innerHTML));
   const tt=$("#tt");if(tt)tt.textContent=fout?(fout==="tik"?"De browser hield het geluid tegen. Druk nog een keer op Speel testgeluid.":"Deezer is niet bereikbaar. Controleer de internetverbinding en probeer het opnieuw."):laadt?"Fragment laden…":speelt()?"Het fragment speelt nu. Hoor je het uit de tv?":"Er speelt nog niets.";
 }
-setInterval(()=>{const l=$(".lont");if(!l)return;const d=audio.duration>1?audio.duration:30,mijn=bron===doelId()&&S.fase!=="klaar",c=mijn?(audio.ended?d:audio.currentTime):0;
+setInterval(()=>{const l=$(".lont");if(!l)return;const bt=bedenkt();l.classList.toggle("tijd60",bt);
+  if(bt){const s=rol?0:Math.max(0,Math.min(BEDENK,(S.tot-Date.now())/1000));l.classList.toggle("nood",s<=10);l.style.setProperty("--p",(1-s/BEDENK).toFixed(4));l.querySelector(".eind").textContent=Math.ceil(s);return}
+  const d=audio.duration>1?audio.duration:30,mijn=bron===doelId()&&S.fase!=="klaar",c=mijn?(audio.ended?d:audio.currentTime):0;
   l.style.setProperty("--p",Math.min(1,c/d).toFixed(4));l.querySelector(".eind").textContent=Math.max(0,Math.ceil(d-c))},60);
 
 /* ---------- Vensters ---------- */
@@ -3075,6 +3088,7 @@ dlg.addEventListener("close",()=>{if(testen){testen=false;stopGeluid()}teken()})
 const REGELS=()=>`<h2>Spelregels</h2><ul>
 <li>Elk team begint met 1 kaart en 2 vuurpijlen. Je hebt nooit meer dan 5 vuurpijlen.</li>
 <li>Ben je aan de beurt, dan hoor je 30 seconden van een nummer. Leg het op de juiste plek op je tijdlijn.</li>
+<li>Na de muziek lopen er nog 60 seconden af om te leggen en artiest en titel in te vullen. Bij 0 volgt vanzelf de onthulling, met het nummer op de plek waar het dan ligt.</li>
 <li>Goed gelegd? Dan houd je de kaart. Een gelijk jaar mag aan beide kanten.</li>
 <li>Noem je artiest én titel vóór de onthulling, dan krijg je 1 vuurpijl.</li>
 <li>Ander nummer kost 1 vuurpijl. Het decennium als hint kost er 2.</li>
@@ -3086,7 +3100,7 @@ const REGELS=()=>`<h2>Spelregels</h2><ul>
 <p><b>Eigen telefoon:</b> scan de code onder Telefoons koppelen. Het team aan de beurt speelt dan op zijn eigen scherm en de anderen protesteren daar. Vul je artiest en titel in, dan kijkt het spel ze zelf na.</p><div class="rijtje">${knop("sluit","Begrepen","rood")}${knop("proef","Proef het aftellen van middernacht")}</div>`;
 const act={
   min(){K.aantal--},plus(){K.aantal++},doel5(){K.doel=5},doel7(){K.doel=7},doel10(){K.doel=10},nl1(){K.nl=true},nl0(){K.nl=false},
-  start(){ontgrendel();waak();nieuwSpel()},verder(){ontgrendel();waak();S=lees(OPSLAG,null);scherm="spel";stopGeluid();if(S.fase!=="einde")laad(S.lied).catch(()=>{});teken()},
+  start(){ontgrendel();waak();nieuwSpel()},verder(){ontgrendel();waak();S=lees(OPSLAG,null);if(S.tot)S.tot=Math.min(Date.now()+BEDENK*1000,Math.max(S.tot,Date.now()+20000));scherm="spel";stopGeluid();if(S.fase!=="einde")laad(S.lied).catch(()=>{});teken()},
   regels(){venster(REGELS())},sluit(){dlg.close()},
   koppel(){toonQR()},
   test(){testen=true;stopGeluid();laad(TEST_ID).catch(()=>{});venster(`<h2>Geluidstest</h2><p>Zet het volume van de tv en van dit apparaat goed. Je hoort een nummer dat niet in het spel zit.</p><p id="tt" role="status"></p><div class="rijtje">${knop("opnieuw","Speel testgeluid","rood")}${knop("pauze","Stop")}${knop("sluit","Klaar")}</div>`)},
@@ -3098,7 +3112,7 @@ const act={
   links(){if(S.plek>0)S.plek--},rechts(){if(S.plek<team().k.length)S.plek++},
   ander(){if(team().v<1)return;team().v--;nieuwNummer()},gratis(){nieuwNummer()},
   hint(){if(team().v<2||S.hint)return;team().v-=2;S.hint=true},
-  leg(){S.fase="protest";S.akk=[];S.prot=Date.now()},terug(){S.fase="speel";S.inzet=[];S.akk=[]},
+  leg(){S.fase="protest";S.akk=[];S.prot=Date.now();if(S.tot)S.tot=Math.max(S.tot,S.prot+10900)},terug(){S.fase="speel";S.inzet=[];S.akk=[]},
   onthul(){roffel();return 1},herstel(){herstel();return 1},log(){toonLog()},jury(){S.goed=!S.goed;bewaar();teken();feestOfPech();return 1},genoemd(){S.genoemd=!S.genoemd},
   volgende(){volgende();return 1}
 };
@@ -3207,6 +3221,8 @@ function voer(m){
   const t=m.t;
   if(m.a==="naam"){if(scherm==="begin"&&t>=0&&t<K.aantal){K.namen[t]=String(m.p).slice(0,18);schrijf(KEUZE,K);if(!/INPUT|SELECT/.test(document.activeElement?.tagName))teken()}return}
   if(m.a==="jong"){if(scherm==="begin"&&t>=0&&t<K.aantal){K.jong[t]=!!m.p;schrijf(KEUZE,K);if(!/INPUT|SELECT/.test(document.activeElement?.tagName))teken()}return}
+  if(m.a==="gok"){if(scherm==="spel"&&S.fase==="speel"&&t===wie()&&m.b===beurtSleutel()){S.gok={a:String(m.x||"").slice(0,60),t:String(m.y||"").slice(0,60)};
+    if(!rol&&Number.isInteger(m.p)&&m.p!==S.plek){S.plek=Math.max(0,Math.min(team().k.length,m.p));teken()}bewaar()}return} // tussentijds bewaard, telt ook nog tijdens het tromgeroffel
   if(scherm!=="spel"||nj.open||rol||m.b!==beurtSleutel()||!S.teams[t])return;
   const mijn=t===wie(),f=S.fase;laatst=0;
   const zetPlek=()=>{if(Number.isInteger(m.p))S.plek=Math.max(0,Math.min(team().k.length,m.p))};
@@ -3226,6 +3242,7 @@ function pub(){
   if(scherm==="begin")return {...o,f:"lobby",teams:K.namen.slice(0,K.aantal).map((n,i)=>({n:n.trim()||NAMEN[i],k:[],v:2,j:!!K.jong[i]}))};
   const f=S.fase,l=LIED.get(S.lied);Object.assign(o,{rol,f,key:beurtSleutel(),teams:f==="uitslag"?afrekening():S.teams,w:f==="einde"?S.winnaar:wie(),ronde:S.ronde,extra:S.extra});
   if(f==="einde")Object.assign(o,{log:S.log||[],prijs:prijzen()});else Object.assign(o,{p:S.plek,sp:speelt(),laadt,fout});
+  if(bedenkt()&&!rol&&!telStil())o.tot=S.tot;
   if(S.hint)o.hint=dec(Math.floor(l.y/10)*10);
   if(f==="protest")Object.assign(o,{inz:S.inzet,akk:S.akk||[],mag:magOnthullen()});
   if(f==="uitslag")Object.assign(o,{id:S.lied,goed:S.goed,echt:S.echt,gen:S.genoemd,inz:S.inzet});
@@ -3254,13 +3271,17 @@ const uitnodiging=location.hash.match(/^#j=([\w-]{8})\.([\w-]{22})$/);
 function startMobiel(){
   const k={r:uitnodiging[1],k:uitnodiging[2]},MIJN="duizendklapper.team."+k.r;scherm="mob";document.title="Duizendklapper: jouw team";
   if(!kanTel()){app.innerHTML=`<div class="mob"><section><h2>Dit lukt niet in deze browser</h2><p>Open de link in Safari of Chrome.</p></section></div>`;return}
-  let ik=lees(MIJN,null),st=null,ontv=0,q=0,plek=null,gok={x:"",y:""},gokBij="",wachtrij=[],html="",mis="";
+  let ik=lees(MIJN,null),st=null,ontv=0,q=0,plek=null,gok={x:"",y:""},gokBij="",wachtrij=[],html="",mis="",klok=1/0,gokT=0;
   if(!ik||!ik.c)ik={c:toeval(6),t:null};
-  const kan=new Kanaal(k,true,m=>{if(!m)return hoi();if(!m.n||st&&m.n<=st.n)return;st=m;ontv=Date.now();const a=m.acks?.[ik.c]||0;wachtrij=wachtrij.filter(x=>x.q>a);if(!wachtrij.some(x=>x.a==="plek"||x.a==="leg"))plek=null;toon()});
+  const kan=new Kanaal(k,true,m=>{if(!m)return hoi();if(!m.n||st&&m.n<=st.n)return;st=m;ontv=Date.now();klok=Math.min(klok,ontv-m.n);const a=m.acks?.[ik.c]||0;wachtrij=wachtrij.filter(x=>x.q>a);if(!wachtrij.some(x=>x.a==="plek"||x.a==="leg"))plek=null;toon()});
   const hoi=()=>ik.t!==null&&kan.stuur({c:ik.c,t:ik.t,a:"hier"});
-  const zend=(a,x={})=>{q=Math.max(q+1,Date.now());mis="";const m={c:ik.c,t:ik.t,q,a,b:st&&st.key,sinds:Date.now(),...x};if(a==="plek")wachtrij=wachtrij.filter(w=>w.a!=="plek");wachtrij.push(m);kan.stuur(m);toon()};
+  const zend=(a,x={})=>{q=Math.max(q+1,Date.now());mis="";const m={c:ik.c,t:ik.t,q,a,b:st&&st.key,sinds:Date.now(),...x};if(a==="plek"||a==="gok")wachtrij=wachtrij.filter(w=>w.a!==a);wachtrij.push(m);kan.stuur(m);toon()};
   setInterval(()=>{wachtrij.forEach(m=>{if(Date.now()-m.sinds>1200&&Date.now()-m.sinds<9000)kan.stuur(m)});if(wachtrij.some(m=>Date.now()-m.sinds>=9000)){wachtrij=[];plek=null;mis="Dat kwam niet aan. Probeer het nog eens."}toon()},1300);
   setInterval(hoi,8000);
+  const tijd=()=>{const s=st&&st.tot?Math.max(0,Math.min(BEDENK,Math.ceil((st.tot+klok-Date.now())/1000))):0;document.querySelectorAll(".tijd").forEach(e=>{const x=s+" sec";if(e.textContent!==x)e.textContent=x;e.classList.toggle("nood",s<=10)})};
+  setInterval(tijd,200);
+  /* Wat je typt gaat alvast naar de tv, zodat het meetelt als de tijd om is */
+  const stuurGok=(b)=>{gokT=0;if(!st||st.key!==b||st.f!=="speel"||wachtrij.some(w=>w.a==="leg"))return;if(wachtrij.some(w=>w.a!=="plek"&&w.a!=="gok")){gokT=setTimeout(()=>stuurGok(b),350);return}zend("gok",{x:gok.x,y:gok.y,...(plek===null?{}:{p:plek})})};
   const kn=(a,t,kl="",x="")=>`<button class="knop ${kl}" data-m="${a}" ${x}>${t}</button>`;
   const lijst=(t,kies,p)=>{let h="";const gat=i=>i===p?`<button class="hier" ${kies?`data-p="${i}"`:"disabled"}>${kies?"Hier leggen jullie het":"Hier ligt het"}</button>`:kies?`<button class="gat" data-p="${i}">hier?</button>`:"";
     t.k.forEach((id,i)=>{const l=LIED.get(id);h+=gat(i)+(l?`<li><span class="slab">${l.y}</span><span><b>${esc(l.a)}</b><br>${esc(l.t)}</span></li>`:"")});return `<ol>${h}${gat(t.k.length)}</ol>`};
@@ -3272,14 +3293,15 @@ function startMobiel(){
     else{
       const f=st.f,mijn=st.w===ik.t,an=st.teams[st.w],p=plek??st.p;kop=esc(t.n);
       if(f!=="lobby")rechts=`${t.k.length}/${st.doel} &nbsp;${f==="protest"&&st.inz.includes(ik.t)?t.v-1:t.v}${PIJL}`;
+      if(st.tot)rechts=`<b class="tijd"></b> &nbsp;`+rechts;
       const eigen=`<h3>Jullie tijdlijn</h3>${lijst(t,false,-1)}`;
       if(f==="lobby"){b=`<h2>Jullie doen mee!</h2><p>Zodra het spel op de tv begint, verschijnt hier jullie tijdlijn.</p><label for="mnaam">Teamnaam</label><input id="mnaam" maxlength="18" autocomplete="off" value="${esc(t.n)}">${kn("naam","Naam opslaan")}${kn("jong",`Kinderhulp ${t.j?"staat aan":"aanzetten"}<small>Kindermuziek en gratis hints</small>`,"",`aria-pressed="${!!t.j}"`)}${kn("wissel-team","Ander team kiezen")}`}
       else if(f==="klaar"){b=mijn?`<h2 class="nu">Jullie zijn aan de beurt!</h2><p>Klaar om te luisteren? De muziek komt uit de tv.</p>${eigen}`:`<h2>${esc(an.n)} is aan de beurt</h2><p>Luister mee: straks mag je roepen dat het niet klopt.</p>${eigen}`;if(mijn)voet=kn("aan","Steek de lont aan","hoofd")}
+      else if(st.rol)b=`<h2>Kijk naar de tv!</h2><p>Het jaar wordt onthuld.</p>`;
       else if(f==="speel"&&mijn){
         const fo=st.fout?`<div class="meld">${st.fout==="tik"?"Tik op het toestel van de spelleider op afspelen.":"De muziek laadt niet. Controleer het internet van de tv-telefoon."}</div><div class="rijtje">${kn("opnieuw","Opnieuw proberen")}${kn("gratis","Gratis ander nummer")}</div>`:"";
-        b=`<h2>Waar hoort dit nummer?</h2>${st.hint?`<p style="font-size:21px">Dit nummer komt uit de <b style="color:var(--geel)">${st.hint}</b></p>`:""}${fo}<div class="rijtje">${kn("wissel","Afspelen of pauze")}${kn("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")}${t.j?"":kn("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||st.hint?"disabled":"")}</div>${lijst(t,true,p)}<p>${t.j?"Weet je wie dit zingt of hoe het heet? Eén van de twee is genoeg voor een extra vuurpijl.":"Weet je artiest én titel? Vul ze in voor een extra vuurpijl."}</p><input id="gx" placeholder="Artiest" aria-label="Artiest" autocomplete="off" autocorrect="off" maxlength="60"><input id="gy" placeholder="Titel" aria-label="Titel" autocomplete="off" autocorrect="off" maxlength="60">`;voet=kn("leg","Leg hier neer","hoofd")}
+        b=`<h2>Waar hoort dit nummer?</h2>${st.hint?`<p style="font-size:21px">Dit nummer komt uit de <b style="color:var(--geel)">${st.hint}</b></p>`:""}${fo}<div class="rijtje">${kn("wissel","Afspelen of pauze")}${kn("ander",`Ander nummer<small>1 ${PIJL}</small>`,"",t.v<1?"disabled":"")}${t.j?"":kn("hint",`Decennium<small>2 ${PIJL}</small>`,"",t.v<2||st.hint?"disabled":"")}</div>${lijst(t,true,p)}<p>${t.j?"Weet je wie dit zingt of hoe het heet? Eén van de twee is genoeg voor een extra vuurpijl.":"Weet je artiest én titel? Vul ze in voor een extra vuurpijl."} ${st.tot?'Nog <b class="tijd"></b>':`Na de muziek heb je nog ${BEDENK} seconden.`}</p><input id="gx" placeholder="Artiest" aria-label="Artiest" autocomplete="off" autocorrect="off" maxlength="60"><input id="gy" placeholder="Titel" aria-label="Titel" autocomplete="off" autocorrect="off" maxlength="60">`;voet=kn("leg","Leg hier neer","hoofd")}
       else if(f==="speel")b=`<h2>${esc(an.n)} luistert</h2><p>Hier denken ze het te leggen. Klopt dat?</p>${lijst(an,false,st.p)}`;
-      else if(st.rol)b=`<h2>Kijk naar de tv!</h2><p>Het jaar wordt onthuld.</p>`;
       else if(f==="protest"&&mijn){b=`<h2>Gelegd!</h2><p>${st.mag?"Iedereen heeft gekozen of de tijd is om.":"De andere teams mogen nu protesteren. Heeft iedereen gekozen of zijn er 10 seconden voorbij, dan kun je onthullen."}</p>${lijst(t,false,st.p)}`;voet=kn("onthul","Onthul het jaar","hoofd",st.mag?"":"disabled")}
       else if(f==="protest"){const ja=st.inz.includes(ik.t),ok=st.akk.includes(ik.t);b=`<h2>Klopt dit?</h2><p>${t.v<1?"Jullie hebben geen vuurpijl om in te zetten.":ja?"Jullie zetten 1 vuurpijl in op: klopt niet!":ok?"Jullie vinden het goed.":"Roep je terecht dat het niet klopt, dan krijg je 2 vuurpijlen terug."}</p>${lijst(an,false,st.p)}`;
         if(t.v>0)voet=kn("akk","Klopt wel","",`aria-pressed="${ok}"`)+kn("inzet","Klopt niet!","rood",ja?'aria-pressed="true" style="outline:4px solid #f8c324"':"")}
@@ -3290,10 +3312,11 @@ function startMobiel(){
     const h=`<div class="mob"><header>${t&&st.f!=="lobby"?`<button class="slab" data-m="wissel-team" aria-label="${kop}, ander team kiezen">${kop} <small>wissel</small></button>`:`<span class="slab">${kop}</span>`}<span>${rechts}</span></header>${strook}<section>${b}</section>${voet?`<footer>${voet}</footer>`:""}</div>`;
     const bij=st&&st.key?st.key.split("-").slice(0,3).join("-"):"";if(bij!==gokBij){gokBij=bij;gok={x:"",y:""};scrollTo(0,0)}
     if(h===html)return;const a=document.activeElement?.id,v=a==="mnaam"&&$("#mnaam").value;html=h;app.innerHTML=h;
-    if($("#gx")){$("#gx").value=gok.x;$("#gy").value=gok.y}
+    tijd();if($("#gx")){$("#gx").value=gok.x;$("#gy").value=gok.y}
     if(a&&$("#"+a)){if(v!==false)$("#"+a).value=v;$("#"+a).focus({preventScroll:true})}
   }
-  app.addEventListener("input",e=>{if(e.target.id==="gx")gok.x=e.target.value;if(e.target.id==="gy")gok.y=e.target.value});
+  app.addEventListener("input",e=>{if(e.target.id==="gx")gok.x=e.target.value;if(e.target.id==="gy")gok.y=e.target.value;
+    if(/^g[xy]$/.test(e.target.id)&&!gokT&&st){const b=st.key;gokT=setTimeout(()=>stuurGok(b),350)}});
   app.addEventListener("click",e=>{
     waak();const g=e.target.closest("[data-p]");if(g){plek=+g.dataset.p;return zend("plek",{p:plek})}
     const m=e.target.closest("[data-m]")?.dataset.m;if(!m||!st)return;
